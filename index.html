@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c45e7e">
+<meta name="description" content="ต้นแบบเครื่องมือบันทึกการหดรัดตัวของมดลูกสำหรับสนับสนุนการประเมินทางการพยาบาล">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>นาฬิกาคุณแม่</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif;color:#30252a;background:#fff8fa}
+*{box-sizing:border-box}body{margin:0;padding:16px;max-width:720px;margin:auto}
+header{text-align:center;padding:16px 0 20px}header .flower{font-size:34px}
+h1{font-size:25px;margin:4px 0}header p,.muted{color:#796c72;font-size:13px}
+.card{background:white;border:1px solid #f0dce3;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #7e34400a}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.timer{text-align:center;font-size:52px;font-weight:650;font-variant-numeric:tabular-nums;padding:12px}
+button{border:0;border-radius:12px;padding:13px 14px;font-size:15px;font-weight:650;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#c45e7e;color:white}.secondary{background:#f8eaf0;color:#563744;border:1px solid #efd4df}
+.full{width:100%;margin:4px 0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{background:#fff2f6;border-radius:12px;padding:12px 5px;text-align:center}.metric strong{display:block;font-size:22px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.choice{background:#fff;border:1px solid #ead6de;padding:12px 4px}.choice.active{border:2px solid #c45e7e;background:#fff0f5}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:9px 4px;text-align:center;border-bottom:1px solid #f0e2e7}th{color:#796c72}
+.tablewrap{overflow-x:auto}.notice{background:#fff8e9;border:1px solid #f2dfae;border-radius:12px;padding:13px;font-size:13px;line-height:1.6}
+footer{text-align:center;color:#887981;font-size:11px;padding:16px}
+@media(min-width:560px){body{padding:24px}.card{padding:20px}}
+</style>
+</head>
+<body>
+<header><div class="flower">🌸</div><h1>นาฬิกาคุณแม่</h1><p>Mommy Contraction Clock · ต้นแบบสำหรับบันทึกการหดรัดตัวของมดลูก</p></header>
+
+<section class="card">
+ <div class="row"><b>⏱ บันทึกการหดรัดตัว</b><span id="status" class="muted">พร้อมใช้งาน</span></div>
+ <div class="timer" id="timer">00:00</div>
+ <p class="muted" style="text-align:center">Duration · เวลาตั้งแต่มดลูกเริ่มตึงจนคลายตัว</p>
+ <button class="primary full" id="start">▶ เริ่มจับเวลา</button>
+ <button class="secondary full" id="stop" disabled>■ สิ้นสุดการหดรัดตัว</button>
+ <p class="muted" style="text-align:center">กดเริ่มเมื่อเริ่มหดรัดตัว และกดสิ้นสุดเมื่อมดลูกคลายตัว</p>
+</section>
+
+<section class="card">
+ <b>💗 ความแรง (Intensity)</b>
+ <p class="muted">เลือกผลการคลำโดยบุคลากรทางการแพทย์</p>
+ <div class="choices" id="intensities">
+  <button class="choice" data-v="Mild">👄<br>นิ่ม<br><small>Mild</small></button>
+  <button class="choice" data-v="Moderate">👃<br>ปานกลาง<br><small>Moderate</small></button>
+  <button class="choice" data-v="Strong">🖐️<br>แข็งมาก<br><small>Strong</small></button>
+ </div>
+</section>
+
+<section class="metrics">
+ <div class="metric"><strong id="interval">—</strong><small>Interval</small><br><small>นาที:วินาที</small></div>
+ <div class="metric"><strong id="duration">—</strong><small>Duration</small><br><small>วินาที</small></div>
+ <div class="metric"><strong id="count">0</strong><small>ครั้งใน 10 นาที</small></div>
+</section>
+
+<section class="card">
+ <div class="row"><b>📋 ประวัติการหดรัดตัว</b><span id="total" class="muted">0 รายการ</span></div>
+ <div class="tablewrap"><table><thead><tr><th>ครั้ง</th><th>เวลาเริ่ม</th><th>Interval</th><th>Duration</th><th>Intensity</th></tr></thead><tbody id="records"><tr><td colspan="5" class="muted">ยังไม่มีข้อมูล</td></tr></tbody></table></div>
+ <div class="row" style="margin-top:12px"><button class="secondary" id="csv" style="flex:1">↓ ส่งออก CSV</button><button class="secondary" id="reset" style="flex:1">ล้างข้อมูล</button></div>
+</section>
+
+<section class="notice">
+ <b>⚠️ ข้อควรระวัง</b><br>
+ แอปนี้เป็นเครื่องมือช่วยบันทึกเวลาเท่านั้น ไม่วินิจฉัยภาวะคลอดล่าช้า ไม่ประเมินการเปิดปากมดลูกหรือสุขภาพทารก และไม่ทดแทนการประเมินโดยพยาบาลหรือแพทย์ ความแรงต้องประเมินโดยบุคลากรทางการแพทย์ หากพบอาการผิดปกติให้แจ้งบุคลากรทันที
+</section>
+<footer>ต้นแบบเพื่อการทดลอง · ข้อมูลเก็บไว้ในหน่วยความจำของเบราว์เซอร์ในอุปกรณ์นี้</footer>
+
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ let active=false,startAt=null,lastStart=null,selected='',records=[],tick=null;
+ const fmt=s=>{const m=Math.floor(s/60),v=s%60;return String(m).padStart(2,'0')+':'+String(v).padStart(2,'0')};
+ const elapsed=()=>Math.floor((Date.now()-startAt)/1000);
+ function render(){
+  $('total').textContent=records.length+' รายการ';
+  $('count').textContent=records.filter(r=>Date.now()-r.ts<600000).length;
+  $('records').innerHTML=records.length?records.map((r,i)=>`<tr><td>${i+1}</td><td>${r.time}</td><td>${r.interval===null?'—':fmt(r.interval)}</td><td>${r.duration}</td><td>${r.intensity||'ไม่ระบุ'}</td></tr>`).join(''):'<tr><td colspan="5" class="muted">ยังไม่มีข้อมูล</td></tr>';
+  $('interval').textContent=records.length&&records.at(-1).interval!==null?fmt(records.at(-1).interval):'—';
+  $('duration').textContent=records.length?records.at(-1).duration:'—';
+ }
+ $('intensities').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;selected=b.dataset.v;document.querySelectorAll('.choice').forEach(x=>x.classList.toggle('active',x===b));});
+ $('start').onclick=()=>{if(active)return;active=true;startAt=Date.now();$('status').textContent='กำลังหดรัดตัว';$('start').disabled=true;$('stop').disabled=false;$('timer').textContent='00:00';tick=setInterval(()=>$('timer').textContent=fmt(elapsed()),250);};
+ $('stop').onclick=()=>{if(!active)return;const dur=Math.round((Date.now()-startAt)/1000),interval=lastStart===null?null:Math.round((startAt-lastStart)/1000);records.push({ts:startAt,time:new Date(startAt).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),duration:dur,interval,intensity:selected});lastStart=startAt;active=false;clearInterval(tick);$('timer').textContent=fmt(dur);$('status').textContent='บันทึกแล้ว';$('start').disabled=false;$('stop').disabled=true;render();};
+ $('reset').onclick=()=>{if(active){alert('กรุณาสิ้นสุดการจับเวลาก่อนล้างข้อมูล');return;}if(!confirm('ยืนยันล้างข้อมูลทั้งหมดหรือไม่?'))return;records=[];lastStart=null;selected='';document.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));$('timer').textContent='00:00';$('status').textContent='พร้อมใช้งาน';render();};
+ $('csv').onclick=()=>{if(!records.length){alert('ยังไม่มีข้อมูล');return;}const rows=[['ครั้ง','เวลาเริ่ม','Interval วินาที','Duration วินาที','Intensity'],...records.map((r,i)=>[i+1,r.time,r.interval??'',r.duration,r.intensity])];const csv='\uFEFF'+rows.map(r=>r.join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='mommy-contraction-record.csv';a.click();URL.revokeObjectURL(a.href);};
+ setInterval(()=>$('count').textContent=records.filter(r=>Date.now()-r.ts<600000).length,1000);
+ if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body></html>

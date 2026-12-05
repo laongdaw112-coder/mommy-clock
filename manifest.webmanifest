@@ -1,0 +1,11 @@
+{
+  "name": "นาฬิกาคุณแม่",
+  "short_name": "นาฬิกาคุณแม่",
+  "description": "ต้นแบบระบบบันทึกการหดรัดตัวของมดลูก",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8fa",
+  "theme_color": "#c45e7e",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
